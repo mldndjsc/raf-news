@@ -1,165 +1,164 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-    Container, Row, Col, Form, InputGroup,
-    Button, Spinner, Alert, Pagination
+    Alert,
+    Button,
+    Col,
+    Container,
+    Pagination,
+    Row,
+    Spinner,
 } from 'react-bootstrap';
-import { getNewsByPage, searchNews, getNewsByCategory } from '../api/newsApi';
+import {
+    getNewsByCategory,
+    getNewsByPage,
+    getNewsByTag,
+    searchNews,
+} from '../api/newsApi';
 import { getAllCategories } from '../api/categoryApi';
-import type {News, Category, PageResponse} from '../types';
+import { getAllTags } from '../api/tagApi';
+import type { Category, News, PageResponse, Tag } from '../types';
 import NewsCard from '../components/NewsCard';
+import TopReactedNewsSidebar from '../components/TopReactedNewsSidebar';
 
 const NewsListPage = () => {
-    const [newsPage, setNewsPage]       = useState<PageResponse<News> | null>(null);
-    const [news, setNews]               = useState<News[]>([]);
-    const [categories, setCategories]   = useState<Category[]>([]);
-    const [searchQuery, setSearchQuery] = useState('');
-    const [searchInput, setSearchInput] = useState('');
-    const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [loading, setLoading]         = useState(true);
-    const [error, setError]             = useState('');
+    const navigate = useNavigate();
+    const { categoryId, tagId } = useParams<{ categoryId?: string; tagId?: string }>();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [newsPage, setNewsPage] = useState<PageResponse<News> | null>(null);
+    const [news, setNews] = useState<News[]>([]);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [tags, setTags] = useState<Tag[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
-    // isMode: '' = paginacija, 'search' = pretraga, 'category' = po kategoriji
-    const [mode, setMode] = useState<'' | 'search' | 'category'>('');
+    const currentPage = Math.max(1, Number(searchParams.get('page') ?? '1') || 1);
+    const searchQuery = searchParams.get('query')?.trim() ?? '';
+    const selectedCategoryId = categoryId ? Number(categoryId) : null;
+    const selectedTagId = tagId ? Number(tagId) : null;
 
     useEffect(() => {
         getAllCategories()
             .then(setCategories)
             .catch(() => {});
+
+        getAllTags()
+            .then(setTags)
+            .catch(() => {});
     }, []);
 
     useEffect(() => {
-        const fetchNews = async () => {
-            setLoading(true);
-            setError('');
-            try {
-                if (mode === 'search' && searchQuery) {
-                    const results = await searchNews(searchQuery);
-                    setNews(results);
-                    setNewsPage(null);
-                } else if (mode === 'category' && selectedCategory !== null) {
-                    const results = await getNewsByCategory(selectedCategory);
-                    setNews(results);
-                    setNewsPage(null);
-                } else {
-                    const page = await getNewsByPage(currentPage);
-                    setNewsPage(page);
-                    setNews(page.data);
+        const timeoutId = window.setTimeout(() => {
+            const fetchNews = async () => {
+                setLoading(true);
+                setError('');
+                try {
+                    let data: PageResponse<News>;
+                    if (selectedTagId !== null) {
+                        data = await getNewsByTag(selectedTagId, currentPage);
+                    } else if (selectedCategoryId !== null) {
+                        data = await getNewsByCategory(selectedCategoryId, currentPage);
+                    } else if (searchQuery) {
+                        data = await searchNews(searchQuery, currentPage);
+                    } else {
+                        data = await getNewsByPage(currentPage);
+                    }
+
+                    setNewsPage(data);
+                    setNews(data.data);
+                } catch {
+                    setError('Greska prilikom ucitavanja vesti.');
+                } finally {
+                    setLoading(false);
                 }
-            } catch {
-                setError('Greška prilikom učitavanja vesti.');
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchNews();
-    }, [mode, searchQuery, selectedCategory, currentPage]);
+            };
 
-    const handleSearch = (e: React.FormEvent) => {
-        e.preventDefault();
-        setSelectedCategory(null);
-        setCurrentPage(1);
-        setSearchQuery(searchInput);
-        setMode('search');
+            fetchNews().catch(() => {});
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [currentPage, searchQuery, selectedCategoryId, selectedTagId]);
+
+    const title = useMemo(() => {
+        if (selectedTagId !== null) {
+            return `Tag: ${tags.find((tag) => tag.id === selectedTagId)?.name ?? 'Nepoznat tag'}`;
+        }
+        if (selectedCategoryId !== null) {
+            return `Kategorija: ${categories.find((category) => category.id === selectedCategoryId)?.name ?? 'Nepoznata kategorija'}`;
+        }
+        if (searchQuery) {
+            return `Rezultati pretrage za: ${searchQuery}`;
+        }
+        return 'Sve vesti';
+    }, [categories, searchQuery, selectedCategoryId, selectedTagId, tags]);
+
+    const updatePage = (page: number) => {
+        const next = new URLSearchParams(searchParams);
+        next.set('page', String(page));
+        setSearchParams(next);
     };
 
-    const handleCategoryClick = (id: number) => {
-        setSearchInput('');
-        setSearchQuery('');
-        setCurrentPage(1);
-        setSelectedCategory(id);
-        setMode('category');
-    };
-
-    const handleReset = () => {
-        setSearchInput('');
-        setSearchQuery('');
-        setSelectedCategory(null);
-        setCurrentPage(1);
-        setMode('');
+    const clearSearch = () => {
+        navigate('/news');
     };
 
     const renderPagination = () => {
         if (!newsPage || newsPage.totalPages <= 1) return null;
+
         const items = [];
         for (let i = 1; i <= newsPage.totalPages; i++) {
             items.push(
                 <Pagination.Item
                     key={i}
                     active={i === currentPage}
-                    onClick={() => setCurrentPage(i)}
+                    onClick={() => updatePage(i)}
                 >
                     {i}
                 </Pagination.Item>
             );
         }
+
         return <Pagination className="justify-content-center mt-4">{items}</Pagination>;
     };
 
     return (
-        <Container className="mt-4">
-            <h2 className="mb-4 border-bottom pb-2">Sve vesti</h2>
+        <Container className="mt-4 mb-5">
+            <Row className="g-4">
+                <Col lg={8}>
+                    <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                        <h2 className="mb-0">{title}</h2>
+                        {(searchQuery || selectedCategoryId !== null || selectedTagId !== null) && (
+                            <Button variant="outline-secondary" onClick={clearSearch}>
+                                Prikazi sve
+                            </Button>
+                        )}
+                    </div>
 
-            {/* Pretraga */}
-            <Form onSubmit={handleSearch} className="mb-3">
-                <InputGroup>
-                    <Form.Control
-                        type="text"
-                        placeholder="Pretraži vesti..."
-                        value={searchInput}
-                        onChange={(e) => setSearchInput(e.target.value)}
-                    />
-                    <Button type="submit" variant="primary">Traži</Button>
-                    {mode !== '' && (
-                        <Button variant="outline-secondary" onClick={handleReset}>Resetuj</Button>
+                    {loading ? (
+                        <div className="d-flex justify-content-center mt-5">
+                            <Spinner animation="border" />
+                        </div>
+                    ) : error ? (
+                        <Alert variant="danger">{error}</Alert>
+                    ) : news.length === 0 ? (
+                        <Alert variant="info">Nema pronadjenih vesti.</Alert>
+                    ) : (
+                        <>
+                            <Row xs={1} sm={2} className="g-4">
+                                {news.map((item) => (
+                                    <Col key={item.id}>
+                                        <NewsCard news={item} />
+                                    </Col>
+                                ))}
+                            </Row>
+                            {renderPagination()}
+                        </>
                     )}
-                </InputGroup>
-            </Form>
-
-            {/* Kategorije */}
-            <div className="mb-4 d-flex flex-wrap gap-2">
-                {categories.map((cat) => (
-                    <Button
-                        key={cat.id}
-                        size="sm"
-                        variant={selectedCategory === cat.id ? 'primary' : 'outline-primary'}
-                        onClick={() => handleCategoryClick(cat.id)}
-                    >
-                        {cat.name}
-                    </Button>
-                ))}
-            </div>
-
-            {/* Status */}
-            {mode === 'search' && searchQuery && (
-                <p className="text-muted mb-3">Rezultati pretrage za: <strong>{searchQuery}</strong></p>
-            )}
-            {mode === 'category' && (
-                <p className="text-muted mb-3">
-                    Kategorija: <strong>{categories.find(c => c.id === selectedCategory)?.name}</strong>
-                </p>
-            )}
-
-            {/* Vesti */}
-            {loading ? (
-                <div className="d-flex justify-content-center mt-5">
-                    <Spinner animation="border" />
-                </div>
-            ) : error ? (
-                <Alert variant="danger">{error}</Alert>
-            ) : news.length === 0 ? (
-                <Alert variant="info">Nema pronađenih vesti.</Alert>
-            ) : (
-                <Row xs={1} sm={2} lg={3} className="g-4">
-                    {news.map((n) => (
-                        <Col key={n.id}>
-                            <NewsCard news={n} />
-                        </Col>
-                    ))}
-                </Row>
-            )}
-
-            {renderPagination()}
+                </Col>
+                <Col lg={4}>
+                    <TopReactedNewsSidebar />
+                </Col>
+            </Row>
         </Container>
     );
 };

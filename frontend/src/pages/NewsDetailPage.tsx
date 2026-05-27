@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
     Container, Row, Col, Badge,
     Spinner, Alert, Button, Card
@@ -9,6 +9,8 @@ import { getNewsReactions, reactToNews } from '../api/reactionApi';
 import type { News, ReactionResponse, ReactionType } from '../types';
 import ReactionBar from '../components/ReactionBar';
 import CommentSection from '../components/CommentSection';
+import RelatedNewsSection from '../components/RelatedNewsSection';
+import TopReactedNewsSidebar from '../components/TopReactedNewsSidebar';
 
 const NewsDetailPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -95,7 +97,15 @@ const NewsDetailPage = () => {
                         <div className="mb-2">
                             <Badge bg="primary" className="me-2">{news.category.name}</Badge>
                             {news.tags.map((tag) => (
-                                <Badge key={tag.id} bg="secondary" className="me-1">{tag.name}</Badge>
+                                <Badge
+                                    key={tag.id}
+                                    as={Link}
+                                    to={`/news/tag/${tag.id}`}
+                                    bg="secondary"
+                                    className="me-1 text-decoration-none"
+                                >
+                                    {tag.name}
+                                </Badge>
                             ))}
                         </div>
 
@@ -136,35 +146,54 @@ const NewsDetailPage = () => {
 
                     {/* Komentari */}
                     <CommentSection newsId={news.id} />
+                    <RelatedNewsSection newsId={news.id} />
                 </Col>
 
                 {/* Sidebar */}
                 <Col lg={4}>
-                    <Card className="shadow-sm sticky-top" style={{ top: '80px' }}>
-                        <Card.Body>
-                            <Card.Title style={{ fontSize: '1rem' }}>O autoru</Card.Title>
-                            <p className="mb-1">
-                                <strong>{news.author.firstName} {news.author.lastName}</strong>
-                            </p>
-                            <p className="text-muted" style={{ fontSize: '0.85rem' }}>
-                                {news.author.email}
-                            </p>
-                            <hr />
-                            <Card.Title style={{ fontSize: '1rem' }}>Kategorija</Card.Title>
-                            <Badge bg="primary">{news.category.name}</Badge>
-                            {news.tags.length > 0 && (
-                                <>
-                                    <hr />
-                                    <Card.Title style={{ fontSize: '1rem' }}>Tagovi</Card.Title>
-                                    <div className="d-flex flex-wrap gap-1">
-                                        {news.tags.map((tag) => (
-                                            <Badge key={tag.id} bg="secondary">{tag.name}</Badge>
-                                        ))}
-                                    </div>
-                                </>
-                            )}
-                        </Card.Body>
-                    </Card>
+                    <div className="d-flex flex-column gap-4">
+                        <Card className="shadow-sm">
+                            <Card.Body>
+                                <Card.Title style={{ fontSize: '1rem' }}>O autoru</Card.Title>
+                                <p className="mb-1">
+                                    <strong>{news.author.firstName} {news.author.lastName}</strong>
+                                </p>
+                                <p className="text-muted" style={{ fontSize: '0.85rem' }}>
+                                    {news.author.email}
+                                </p>
+                                <hr />
+                                <Card.Title style={{ fontSize: '1rem' }}>Kategorija</Card.Title>
+                                <Badge
+                                    as={Link}
+                                    to={`/news/category/${news.category.id}`}
+                                    bg="primary"
+                                    className="text-decoration-none"
+                                >
+                                    {news.category.name}
+                                </Badge>
+                                {news.tags.length > 0 && (
+                                    <>
+                                        <hr />
+                                        <Card.Title style={{ fontSize: '1rem' }}>Tagovi</Card.Title>
+                                        <div className="d-flex flex-wrap gap-1">
+                                            {news.tags.map((tag) => (
+                                                <Badge
+                                                    key={tag.id}
+                                                    as={Link}
+                                                    to={`/news/tag/${tag.id}`}
+                                                    bg="secondary"
+                                                    className="text-decoration-none"
+                                                >
+                                                    {tag.name}
+                                                </Badge>
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
+                            </Card.Body>
+                        </Card>
+                        <TopReactedNewsSidebar />
+                    </div>
                 </Col>
             </Row>
         </Container>

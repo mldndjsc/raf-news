@@ -1,5 +1,7 @@
 export interface JwtPayload {
     sub: string;       // email
+    firstName?: string;
+    lastName?: string;
     role: string;
     userId: number;
     exp: number;
@@ -38,6 +40,18 @@ export const isAuthenticated = (): boolean => {
 export const isAdmin = (): boolean => {
     const payload = getPayload();
     return payload?.role === 'ADMIN';
+};
+
+export const getDisplayName = (): string | null => {
+    const payload = getPayload();
+    if (!payload) return null;
+
+    const fullName = [payload.firstName, payload.lastName]
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+
+    return fullName || payload.sub || null;
 };
 
 export const logout = (navigate: (path: string) => void): void => {

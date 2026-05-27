@@ -14,6 +14,7 @@ import { getCommentReactions, reactToComment } from '../api/reactionApi';
 import { isAdmin } from '../auth';
 import ReactionBar from './ReactionBar';
 import * as React from "react";
+import axios from 'axios';
 
 interface Props {
     newsId: number;
@@ -72,10 +73,14 @@ const CommentSection = ({ newsId }: Props) => {
             await createComment(newsId, data);
             setAuthorName('');
             setContent('');
+            setError('');
             setCurrentPage(1);
             await fetchComments(1);
-        } catch {
-            setError('Greska pri dodavanju komentara.');
+        } catch (error) {
+            const message = axios.isAxiosError(error)
+                ? error.response?.data?.message
+                : null;
+            setError(message || 'Greska pri dodavanju komentara.');
         } finally {
             setSubmitting(false);
         }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Container, Card, Form, Button, Alert } from 'react-bootstrap';
+import axios from 'axios';
 import { login } from '../api/authApi';
 import { setToken } from '../auth';
 
@@ -18,9 +19,12 @@ const LoginPage = () => {
         try {
             const response = await login({ email, password });
             setToken(response.jwt);
-            navigate('/');
-        } catch {
-            setError('Neispravni podaci za prijavu.');
+            navigate('/cms');
+        } catch (error) {
+            const message = axios.isAxiosError(error)
+                ? error.response?.data?.message
+                : null;
+            setError(message || 'Neispravni podaci za prijavu.');
         } finally {
             setLoading(false);
         }

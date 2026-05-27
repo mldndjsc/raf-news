@@ -49,6 +49,8 @@ public class UserService {
                 .withIssuedAt(issuedAt)
                 .withExpiresAt(expiresAt)
                 .withSubject(user.getEmail())
+                .withClaim("firstName", user.getFirstName())
+                .withClaim("lastName", user.getLastName())
                 .withClaim("role", user.getRole().name())
                 .withClaim("userId", user.getId())
                 .sign(algorithm);

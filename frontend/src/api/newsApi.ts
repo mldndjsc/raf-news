@@ -26,17 +26,43 @@ export const getNewsById = async (id: number): Promise<News> => {
     return response.data;
 };
 
-export const searchNews = async (query: string): Promise<News[]> => {
-    const response = await _axios.get<News[]>(`/api/news/search?query=${query}`);
+export const getRelatedNews = async (id: number): Promise<News[]> => {
+    const response = await _axios.get<News[]>(`/api/news/${id}/related`);
     return response.data;
 };
 
-export const getNewsByCategory = async (categoryId: number): Promise<News[]> => {
-    const response = await _axios.get<News[]>(`/api/news/by-category/${categoryId}`);
+export const searchNews = async (query: string, page = 1): Promise<PageResponse<News>> => {
+    const response = await _axios.get<PageResponse<News>>(`/api/news/search?query=${query}&page=${page}`);
     return response.data;
 };
 
-export const getNewsByTag = async (tagId: number): Promise<News[]> => {
-    const response = await _axios.get<News[]>(`/api/news/by-tag/${tagId}`);
+export const getNewsByCategory = async (categoryId: number, page = 1): Promise<PageResponse<News>> => {
+    const response = await _axios.get<PageResponse<News>>(`/api/news/by-category/${categoryId}?page=${page}`);
     return response.data;
+};
+
+export const getNewsByTag = async (tagId: number, page = 1): Promise<PageResponse<News>> => {
+    const response = await _axios.get<PageResponse<News>>(`/api/news/by-tag/${tagId}?page=${page}`);
+    return response.data;
+};
+
+export interface NewsRequest {
+    title: string;
+    content: string;
+    categoryId: number;
+    tags: { name: string }[];
+}
+
+export const createNews = async (data: NewsRequest): Promise<News> => {
+    const response = await _axios.post<News>('/api/news', data);
+    return response.data;
+};
+
+export const updateNews = async (id: number, data: NewsRequest): Promise<News> => {
+    const response = await _axios.put<News>(`/api/news/${id}`, data);
+    return response.data;
+};
+
+export const deleteNews = async (id: number): Promise<void> => {
+    await _axios.delete(`/api/news/${id}`);
 };

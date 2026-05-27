@@ -7,6 +7,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.server.ServerProperties;
+import org.raflab.backendprojekat.filters.CorsFilter;
 import org.raflab.backendprojekat.repository.category.CategoryRepository;
 import org.raflab.backendprojekat.repository.category.MySqlCategoryRepository;
 import org.raflab.backendprojekat.repository.comment.CommentRepository;
@@ -36,6 +37,7 @@ public class RafNewsApplication extends ResourceConfig {
         // Registrujemo Jackson sa JSR310 modulom za LocalDateTime
         register(JacksonFeature.class);
         register(ObjectMapperProvider.class);
+        register(CorsFilter.class);
 
         // Registrujemo DI bindings
         AbstractBinder binder = new AbstractBinder() {

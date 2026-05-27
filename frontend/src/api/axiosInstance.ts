@@ -4,6 +4,7 @@ import { getToken } from '../auth';
 const _axios = axios.create({
     baseURL: 'http://localhost:8080/raf-news',
     timeout: 60000,
+    withCredentials: true,
     headers: {
         'Content-Type': 'application/json',
     },

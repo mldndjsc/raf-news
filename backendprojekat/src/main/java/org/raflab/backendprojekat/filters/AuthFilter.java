@@ -114,6 +114,11 @@ public class AuthFilter implements ContainerRequestFilter {
         String method  = requestContext.getMethod();
         List<Object> matchedResources = requestContext.getUriInfo().getMatchedResources();
 
+        // CORS preflight zahtevi moraju proci bez autentikacije.
+        if ("OPTIONS".equalsIgnoreCase(method)) {
+            return;
+        }
+
         // Javni endpointi - preskacemo proveru
         if (isPublic(path, method, matchedResources)) {
             return;

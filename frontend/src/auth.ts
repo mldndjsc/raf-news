@@ -19,13 +19,24 @@ export const removeToken = (): void => {
     localStorage.removeItem('jwt');
 };
 
+const decodeBase64UrlUtf8 = (value: string): string => {
+    const base64 = value
+        .replace(/-/g, '+')
+        .replace(/_/g, '/')
+        .padEnd(Math.ceil(value.length / 4) * 4, '=');
+
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return new TextDecoder('utf-8').decode(bytes);
+};
+
 export const getPayload = (): JwtPayload | null => {
     const token = getToken();
     if (!token) return null;
     try {
         const parts = token.split('.');
         if (parts.length !== 3) return null;
-        return JSON.parse(atob(parts[1])) as JwtPayload;
+        return JSON.parse(decodeBase64UrlUtf8(parts[1])) as JwtPayload;
     } catch {
         return null;
     }

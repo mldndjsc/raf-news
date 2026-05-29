@@ -40,7 +40,9 @@ const MostReadPage = () => {
                     ) : error ? (
                         <Alert variant="danger">{error}</Alert>
                     ) : news.length === 0 ? (
-                        <Alert variant="info">Nema vesti za prikaz.</Alert>
+                        <Alert variant="info">
+                            Trenutno nema najcitanijih vesti za zadati period.
+                        </Alert>
                     ) : (
                         <Row xs={1} sm={2} className="g-4">
                             {news.map((item) => (

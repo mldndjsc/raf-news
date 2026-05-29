@@ -16,7 +16,7 @@ public abstract class MySqlAbstractRepository {
     protected Connection newConnection() throws SQLException {
         return DriverManager.getConnection(
                 "jdbc:mysql://" + getHost() + ":" + getPort() + "/" + getDatabaseName() +
-                        "?useSSL=false&serverTimezone=UTC",
+                        "?useSSL=false&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci",
                 getUsername(),
                 getPassword()
         );

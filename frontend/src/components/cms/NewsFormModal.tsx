@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Modal, Form, Button, Alert } from 'react-bootstrap';
+import axios from 'axios';
 import type { News, Category, Tag } from '../../types';
 import { getAllCategories } from '../../api/categoryApi';
 import { createNews, updateNews, type NewsRequest } from '../../api/newsApi';
@@ -92,10 +93,15 @@ const NewsFormModal = ({ show, onHide, onSaved, editNews }: Props) => {
             }
             onSaved();
             handleClose();
-        } catch {
+        } catch (caughtError) {
+            const message = axios.isAxiosError(caughtError)
+                ? caughtError.response?.data?.message
+                : null;
             setFormState((current) => ({
                 ...current,
-                error: 'Greska pri cuvanju vesti.',
+                error: typeof message === 'string' && message.trim()
+                    ? message
+                    : 'Greska pri cuvanju vesti.',
             }));
         } finally {
             setSaving(false);

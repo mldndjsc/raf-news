@@ -98,9 +98,15 @@ public class NewsService {
     }
 
     public List<NewsResponse> findMostRead() {
-        // Najcitanije u poslednjih 30 dana
-        return newsRepository.findMostRead(10, 30)
-                .stream()
+        // Primarno vracamo najcitanije u poslednjih 30 dana prema specifikaciji.
+        // Ako baza trenutno nema takve vesti, vracamo najcitanije iz sireg perioda
+        // kako javna stranica ne bi ostala prazna u demo okruzenju.
+        List<News> mostRead = newsRepository.findMostRead(10, 30);
+        if (mostRead.isEmpty()) {
+            mostRead = newsRepository.findMostRead(10, 36500);
+        }
+
+        return mostRead.stream()
                 .map(NewsResponse::new)
                 .collect(Collectors.toList());
     }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import axios from 'axios';
 import {
     Alert,
     Badge,
@@ -32,10 +33,25 @@ const CMSPage = () => {
     const payload = getPayload();
     const admin = isAdmin();
 
+    const getErrorMessage = (fallback: string, caughtError: unknown) => {
+        if (axios.isAxiosError(caughtError)) {
+            const message = caughtError.response?.data?.message;
+            if (typeof message === 'string' && message.trim()) {
+                return message;
+            }
+        }
+
+        return fallback;
+    };
+
     const currentPage = Math.max(1, Number(searchParams.get('page') ?? '1') || 1);
     const searchQuery = searchParams.get('query')?.trim() ?? '';
-    const categoryId = Number(searchParams.get('categoryId') ?? '');
-    const selectedCategoryId = Number.isNaN(categoryId) ? null : categoryId;
+    const rawCategoryId = searchParams.get('categoryId');
+    const parsedCategoryId = rawCategoryId ? Number(rawCategoryId) : null;
+    const selectedCategoryId =
+        parsedCategoryId !== null && !Number.isNaN(parsedCategoryId)
+            ? parsedCategoryId
+            : null;
 
     useEffect(() => {
         const timeoutId = window.setTimeout(() => {
@@ -71,8 +87,10 @@ const CMSPage = () => {
             setNewsPage(data);
             setNews(data.data);
             setError('');
-        } catch {
-            setError('Greska pri ucitavanju vesti.');
+        } catch (caughtError) {
+            setNewsPage(null);
+            setNews([]);
+            setError(getErrorMessage('Greska pri ucitavanju vesti.', caughtError));
         } finally {
             setLoading(false);
         }
@@ -106,8 +124,8 @@ const CMSPage = () => {
         try {
             await deleteNews(id);
             await fetchNews();
-        } catch {
-            setError('Greska pri brisanju vesti.');
+        } catch (caughtError) {
+            setError(getErrorMessage('Greska pri brisanju vesti.', caughtError));
         }
     };
 
@@ -269,6 +287,9 @@ const CMSPage = () => {
                                                     Obrisi
                                                 </Button>
                                             </div>
+                                        )}
+                                        {!canEdit(item) && (
+                                            <span className="text-muted small">Samo autor ili admin</span>
                                         )}
                                     </td>
                                 </tr>

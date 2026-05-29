@@ -16,6 +16,7 @@ const LoginPage = () => {
         e.preventDefault();
         setError('');
         setLoading(true);
+
         try {
             const response = await login({ email, password });
             setToken(response.jwt);
@@ -32,37 +33,40 @@ const LoginPage = () => {
 
     return (
         <Container className="d-flex justify-content-center align-items-center vh-100">
-        <Card style={{ width: '400px' }} className="p-4 shadow">
-    <h2 className="text-center mb-4">Prijava</h2>
-    {error && <Alert variant="danger">{error}</Alert>}
-        <Form onSubmit={handleSubmit}>
-    <Form.Group className="mb-3">
-        <Form.Label>Email</Form.Label>
-        <Form.Control
-        type="email"
-        placeholder="admin@rafnews.com"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-        />
-        </Form.Group>
-        <Form.Group className="mb-3">
-        <Form.Label>Lozinka</Form.Label>
-        <Form.Control
-        type="password"
-        placeholder="••••••••"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-        />
-        </Form.Group>
-        <Button type="submit" variant="primary" className="w-100" disabled={loading}>
-        {loading ? 'Prijavljivanje...' : 'Prijavi se'}
-        </Button>
-        </Form>
-        </Card>
+            <Card style={{ width: '400px' }} className="p-4 shadow">
+                <h2 className="text-center mb-4">Prijava</h2>
+                {error && <Alert variant="danger">{error}</Alert>}
+
+                <Form onSubmit={handleSubmit}>
+                    <Form.Group className="mb-3">
+                        <Form.Label>Email</Form.Label>
+                        <Form.Control
+                            type="email"
+                            placeholder="admin@rafnews.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </Form.Group>
+
+                    <Form.Group className="mb-3">
+                        <Form.Label>Lozinka</Form.Label>
+                        <Form.Control
+                            type="password"
+                            placeholder="Lozinka"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
+                    </Form.Group>
+
+                    <Button type="submit" variant="primary" className="w-100" disabled={loading}>
+                        {loading ? 'Prijavljivanje...' : 'Prijavi se'}
+                    </Button>
+                </Form>
+            </Card>
         </Container>
     );
-    };
+};
 
-    export default LoginPage;
+export default LoginPage;

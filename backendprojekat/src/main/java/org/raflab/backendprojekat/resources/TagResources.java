@@ -27,8 +27,6 @@ public class TagResources {
         return Response.ok(tags).build();
     }
 
-    // ISPRAVKA: endpoint je bio prazan (Response.ok().build()) - sada ispravno
-    //           vraca paginiranu listu vesti za dati tag
     @GET
     @Path("/{id}/news")
     public Response findNewsByTag(@PathParam("id") Long tagId,

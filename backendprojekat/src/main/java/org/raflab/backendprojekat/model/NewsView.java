@@ -4,7 +4,7 @@ public class NewsView {
 
     private Long id;
     private Long newsId;
-    private String sessionId;   // HTTP session ID - no login required
+    private String sessionId;
 
     public NewsView() {}
 

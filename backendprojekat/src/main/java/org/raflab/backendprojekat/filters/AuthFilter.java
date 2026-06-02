@@ -29,17 +29,17 @@ public class AuthFilter implements ContainerRequestFilter {
         }
 
         for (Object resource : matchedResources) {
-            // Sve GET operacije na vestima su javne (platforma za citanje)
+            // Sve GET operacije na vestima su javne
             if (resource instanceof NewsResource && method.equals("GET")) {
                 return true;
             }
 
-            // GET komentara i POST novog komentara su javni (bez login-a)
+            // GET komentara i POST novog komentara su javni
             if (resource instanceof CommentResource && (method.equals("GET") || method.equals("POST"))) {
                 return true;
             }
 
-            // Reakcije na vesti su javne (prate HTTP session, ne login)
+            // Reakcije na vesti su javne
             if (resource instanceof NewsReactionResources) {
                 return true;
             }
@@ -74,15 +74,10 @@ public class AuthFilter implements ContainerRequestFilter {
 
     private boolean isAdminOnly(String path, List<Object> matchedResources) {
         for (Object resource : matchedResources) {
-            // Svi /users endpointi su admin-only
             if (resource instanceof UserResources) {
                 return true;
             }
 
-            // ISPRAVKA: DELETE komentara je admin-only, ali se proverava
-            // striktno samo DELETE metoda, ne i reactions endpointi.
-            // Stari regex ".*comments/\\d+.*" pokrivao je i /reactions URL-ove
-            // sto je blokiralo javne reakcije na komentare.
             if (resource instanceof CommentResource
                     && path.matches(".*comments/\\d+$")) {
                 return true;
@@ -124,7 +119,6 @@ public class AuthFilter implements ContainerRequestFilter {
             return;
         }
 
-        // Izvlacimo korisnika iz JWT tokena
         User currentUser = extractUser(requestContext);
         if (currentUser == null) {
             abort(requestContext, Response.Status.UNAUTHORIZED, "Niste prijavljeni");
@@ -142,7 +136,6 @@ public class AuthFilter implements ContainerRequestFilter {
             return;
         }
 
-        // Prosledjujemo currentUser-a dalje
         requestContext.setProperty("currentUser", currentUser);
     }
 }

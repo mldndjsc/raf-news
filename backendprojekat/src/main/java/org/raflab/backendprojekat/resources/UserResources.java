@@ -13,7 +13,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.Map;
 
-// Svi endpointi ovde su admin-only - proverava AuthFilter
 @Path("/users")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -62,8 +61,6 @@ public class UserResources {
         }
     }
 
-    // ISPRAVKA: update prima UpdateUserRequest (bez lozinke) jer specifikacija
-    //           kaze da forma za izmenu korisnika nema polje za lozinku
     @PUT
     @Path("/{id}")
     public Response update(@PathParam("id") Long id, @Valid UpdateUserRequest request) {

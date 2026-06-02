@@ -52,7 +52,6 @@ public class CategoryService {
             throw new IllegalArgumentException("Kategorija sa ID-em " + id + " ne postoji");
         }
 
-        // Provera unique name ako se menja
         Category byName = categoryRepository.findByName(request.getName());
         if (byName != null && !byName.getId().equals(id)) {
             throw new IllegalArgumentException("Kategorija sa nazivom '" + request.getName() + "' već postoji");

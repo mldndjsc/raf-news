@@ -76,7 +76,6 @@ public class MySqlCommentRepository extends MySqlAbstractRepository implements C
         try {
             connection = this.newConnection();
             int offset = (page - 1) * pageSize;
-            // Sortirano od najskorije ka najdavnije (spec)
             preparedStatement = connection.prepareStatement(
                     "SELECT * FROM comments WHERE news_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?"
             );

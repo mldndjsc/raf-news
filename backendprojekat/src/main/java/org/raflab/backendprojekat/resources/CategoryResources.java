@@ -18,7 +18,6 @@ public class CategoryResources {
     @Inject
     private CategoryService categoryService;
 
-    // Javni endpointi - GET ne zahteva login (AuthFilter propusta)
     @GET
     public Response findAll(@QueryParam("page") @DefaultValue("1") int page) {
         return Response.ok(categoryService.findAll(page)).build();
@@ -47,7 +46,6 @@ public class CategoryResources {
         }
     }
 
-    // Zahtevaju login - AuthFilter proverava
     @POST
     public Response create(@Valid CategoryRequest request) {
         try {

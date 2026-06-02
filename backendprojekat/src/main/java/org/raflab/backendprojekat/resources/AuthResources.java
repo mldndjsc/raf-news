@@ -37,7 +37,6 @@ public class AuthResources {
     @POST
     @Path("/logout")
     public Response logout() {
-        // JWT je stateless - logout se radi na frontendu brisanjem tokena
         return Response.ok(Map.of("message", "Uspešno ste se odjavili")).build();
     }
 }

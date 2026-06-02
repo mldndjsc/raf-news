@@ -27,10 +27,6 @@ public class NewsResource {
     @Inject
     private ReactionService reactionService;
 
-    // -------------------------------------------------------------------------
-    // Javni GET endpointi
-    // -------------------------------------------------------------------------
-
     @GET
     @Path("/latest")
     public Response findLatest() {
@@ -86,7 +82,6 @@ public class NewsResource {
         try {
             NewsResponse news = newsService.findById(id);
             String sessionId = httpRequest.getSession(true).getId();
-            // reactionService.recordVisit proverava sesiju pre inkrementiranja
             reactionService.recordVisit(id, sessionId);
             return Response.ok(news).build();
         } catch (IllegalArgumentException e) {
@@ -94,17 +89,11 @@ public class NewsResource {
         }
     }
 
-    // -------------------------------------------------------------------------
-    // CMS endpointi - zahtevaju login (AuthFilter proverava)
-    // -------------------------------------------------------------------------
-
     @GET
     public Response findAll(@QueryParam("page") @DefaultValue("1") int page) {
         return Response.ok(newsService.findAll(page)).build();
     }
 
-    // ISPRAVKA: currentUser se sada prosledjuje servisu kao autor vesti,
-    //           umesto da se autor uzima iz request body-ja (bezbednosni propust)
     @POST
     public Response create(@Valid NewsRequest request,
                            @Context ContainerRequestContext requestContext) {

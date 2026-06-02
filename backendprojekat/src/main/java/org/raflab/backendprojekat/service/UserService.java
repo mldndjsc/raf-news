@@ -28,10 +28,6 @@ public class UserService {
     private static final int PAGE_SIZE = 10;
     private static final String JWT_SECRET = "raf_news_secret";
 
-    // -------------------------------------------------------------------------
-    // Auth
-    // -------------------------------------------------------------------------
-
     public Map<String, String> login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail());
         if (user == null || !user.getPasswordHash().equals(DigestUtils.sha256Hex(request.getPassword()))) {
@@ -72,10 +68,6 @@ public class UserService {
             return null;
         }
     }
-
-    // -------------------------------------------------------------------------
-    // CRUD
-    // -------------------------------------------------------------------------
 
     public UserResponse create(UserRequest request) {
         if (userRepository.findByEmail(request.getEmail()) != null) {
@@ -118,8 +110,6 @@ public class UserService {
         return new PageResponse<>(users, page, PAGE_SIZE, total);
     }
 
-    // ISPRAVKA: update prima UpdateUserRequest koji nema polje za lozinku,
-    //           jer specifikacija kaze da forma za izmenu korisnika nema lozinku
     public UserResponse update(Long id, UpdateUserRequest request) {
         User existing = userRepository.findById(id);
         if (existing == null) {

@@ -28,7 +28,7 @@ const TopReactedNewsSidebar = () => {
     }, []);
 
     return (
-        <Card className="shadow-sm sticky-top" style={{ top: '80px' }}>
+        <Card className="shadow-sm sticky-top top-reacted-sidebar" style={{ top: '80px' }}>
             <Card.Body>
                 <Card.Title style={{ fontSize: '1rem' }}>Najvise reakcija</Card.Title>
                 {loading ? (

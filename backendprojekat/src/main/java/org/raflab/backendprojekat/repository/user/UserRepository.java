@@ -11,6 +11,5 @@ public interface UserRepository {
     List<User> findAll(int page, int pageSize);
     int countAll();
     User update(User user);
-    // status se menja odvojeno jer admin uvek ostaje ACTIVE
     User updateStatus(Long id, User.Status status);
 }

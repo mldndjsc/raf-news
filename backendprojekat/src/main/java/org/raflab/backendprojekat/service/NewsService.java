@@ -28,8 +28,6 @@ public class NewsService {
 
     private static final int PAGE_SIZE = 10;
 
-    // ISPRAVKA: autor se vise ne uzima iz request body-ja vec iz currentUser (JWT token)
-    //           kategorija se trazi po ID-u, ne po imenu
     public NewsResponse create(NewsRequest request, User currentUser) {
         Category category = categoryRepository.findById(request.getCategoryId());
         if (category == null) {
@@ -40,7 +38,7 @@ public class NewsService {
         news.setTitle(request.getTitle());
         news.setContent(request.getContent());
         news.setCategory(category);
-        news.setAuthor(currentUser); // autor je uvek ulogovani korisnik
+        news.setAuthor(currentUser);
         news.setTags(mapTags(request));
 
         return new NewsResponse(newsRepository.create(news));
@@ -98,9 +96,6 @@ public class NewsService {
     }
 
     public List<NewsResponse> findMostRead() {
-        // Primarno vracamo najcitanije u poslednjih 30 dana prema specifikaciji.
-        // Ako baza trenutno nema takve vesti, vracamo najcitanije iz sireg perioda
-        // kako javna stranica ne bi ostala prazna u demo okruzenju.
         List<News> mostRead = newsRepository.findMostRead(10, 30);
         if (mostRead.isEmpty()) {
             mostRead = newsRepository.findMostRead(10, 36500);
@@ -125,14 +120,12 @@ public class NewsService {
                 .collect(Collectors.toList());
     }
 
-    // ISPRAVKA: koristi categoryId umesto category.getName(), prima currentUser
     public NewsResponse update(Long id, NewsRequest request, User currentUser) {
         News existing = newsRepository.findById(id);
         if (existing == null) {
             throw new IllegalArgumentException("Vest sa ID-em " + id + " ne postoji");
         }
 
-        // Samo admin ili autor mogu da menjaju vest
         boolean isAdmin = currentUser.isAdmin();
         boolean isAuthor = existing.getAuthor().getId().equals(currentUser.getId());
         if (!isAdmin && !isAuthor) {
@@ -167,8 +160,6 @@ public class NewsService {
         newsRepository.delete(id);
     }
 
-    // ISPRAVKA: recordVisit je samo fasada - stvarna logika sa proverom sesije
-    //           je u ReactionService. Ovde samo inkrementujemo brojac.
     public void recordVisit(Long newsId) {
         newsRepository.incrementVisitCount(newsId);
     }

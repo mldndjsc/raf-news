@@ -13,7 +13,6 @@ public class CommentRequest {
     @Size(max = 2000, message = "Komentar ne sme biti duži od 2000 karaktera")
     private String content;
 
-    // newsId dolazi iz path parametra u resursu, ne iz body-ja
     public CommentRequest() {}
 
     public String getAuthorName() { return authorName; }

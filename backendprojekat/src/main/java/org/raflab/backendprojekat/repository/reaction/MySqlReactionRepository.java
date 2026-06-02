@@ -48,7 +48,6 @@ public class MySqlReactionRepository extends MySqlAbstractRepository implements 
 
     @Override
     public NewsReaction saveNewsReaction(Long newsId, String sessionId, NewsReaction.ReactionType type) {
-        // UNIQUE KEY (news_id, session_id) - koristimo ON DUPLICATE KEY UPDATE
         Connection connection = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -238,10 +237,6 @@ public class MySqlReactionRepository extends MySqlAbstractRepository implements 
             this.closeConnection(connection);
         }
     }
-
-    // -------------------------------------------------------------------------
-    // Helper
-    // -------------------------------------------------------------------------
 
     private int countReactions(String table, String idColumn, Long id, String type) {
         Connection connection = null;

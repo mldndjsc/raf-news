@@ -25,7 +25,6 @@ public class CommentResource {
     @Inject
     private ReactionService reactionService;
 
-    // Javno - AuthFilter propusta GET i POST
     @GET
     public Response findByNews(@PathParam("newsId") Long newsId,
                                @QueryParam("page") @DefaultValue("1") int page) {
@@ -36,7 +35,6 @@ public class CommentResource {
         }
     }
 
-    // Javno - komentarisanje bez login-a
     @POST
     public Response create(@PathParam("newsId") Long newsId,
                            @Valid CommentRequest request) {
@@ -49,7 +47,6 @@ public class CommentResource {
         }
     }
 
-    // Admin-only - AuthFilter proverava
     @DELETE
     @Path("/{commentId}")
     public Response delete(@PathParam("newsId") Long newsId,
@@ -62,7 +59,6 @@ public class CommentResource {
         }
     }
 
-    // Javno - reakcije na komentare prate session
     @GET
     @Path("/{commentId}/reactions")
     public Response getReactions(@PathParam("newsId") Long newsId,

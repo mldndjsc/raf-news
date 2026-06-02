@@ -13,7 +13,6 @@ import java.util.List;
 
 public class MySqlNewsRepository extends MySqlAbstractRepository implements NewsRepository {
 
-    // Bazni SELECT sa JOIN-ovima koji se koristi u svim upitima
     private static final String BASE_SELECT =
             "SELECT n.id, n.title, n.content, n.published_at, n.visit_count, " +
                     "       c.id AS cat_id, c.name AS cat_name, c.description AS cat_desc, " +
@@ -46,7 +45,6 @@ public class MySqlNewsRepository extends MySqlAbstractRepository implements News
                 news.setId(resultSet.getLong(1));
             }
 
-            // Upisujemo tagove u join tabelu
             saveTags(connection, news);
 
         } catch (SQLException e) {
@@ -295,7 +293,6 @@ public class MySqlNewsRepository extends MySqlAbstractRepository implements News
         ResultSet resultSet = null;
         try {
             connection = this.newConnection();
-            // Vesti koje dele bar jedan tag sa datom vescu, a nisu ista vest
             preparedStatement = connection.prepareStatement(
                     BASE_SELECT +
                             "JOIN news_tags nt ON n.id = nt.news_id " +
@@ -329,7 +326,6 @@ public class MySqlNewsRepository extends MySqlAbstractRepository implements News
         ResultSet resultSet = null;
         try {
             connection = this.newConnection();
-            // Zbir lajkova + dislajkova
             preparedStatement = connection.prepareStatement(
                     BASE_SELECT +
                             "LEFT JOIN news_reactions nr ON n.id = nr.news_id " +
@@ -366,7 +362,6 @@ public class MySqlNewsRepository extends MySqlAbstractRepository implements News
             preparedStatement.setLong(4, news.getId());
             preparedStatement.executeUpdate();
 
-            // Obrisi stare tagove i upiši nove
             deleteTagLinks(connection, news.getId());
             saveTags(connection, news);
 
@@ -385,7 +380,6 @@ public class MySqlNewsRepository extends MySqlAbstractRepository implements News
         PreparedStatement preparedStatement = null;
         try {
             connection = this.newConnection();
-            // ON DELETE CASCADE u bazi brise komentare, tagove, reakcije, posete
             preparedStatement = connection.prepareStatement("DELETE FROM news WHERE id = ?");
             preparedStatement.setLong(1, id);
             return preparedStatement.executeUpdate() > 0;
@@ -418,15 +412,10 @@ public class MySqlNewsRepository extends MySqlAbstractRepository implements News
         return false;
     }
 
-    // -------------------------------------------------------------------------
-    // Helper metode
-    // -------------------------------------------------------------------------
-
     private void saveTags(Connection connection, News news) throws SQLException {
         if (news.getTags() == null || news.getTags().isEmpty()) return;
 
         for (Tag tag : news.getTags()) {
-            // Upsert tag po imenu
             long tagId = findOrCreateTag(connection, tag.getName());
 
             PreparedStatement ps = null;
@@ -456,7 +445,6 @@ public class MySqlNewsRepository extends MySqlAbstractRepository implements News
             this.closeStatement(ps);
         }
 
-        // Tag ne postoji - kreiraj ga
         PreparedStatement insert = null;
         ResultSet keys = null;
         try {

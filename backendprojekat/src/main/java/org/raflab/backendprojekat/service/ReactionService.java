@@ -19,10 +19,6 @@ public class ReactionService {
     @Inject
     private CommentService commentService;
 
-    // -------------------------------------------------------------------------
-    // News reactions
-    // -------------------------------------------------------------------------
-
     public ReactionResponse reactToNews(Long newsId, String sessionId, ReactionRequest request) {
         if (newsService.findEntityById(newsId) == null) {
             throw new IllegalArgumentException("Vest sa ID-em " + newsId + " ne postoji");
@@ -31,10 +27,8 @@ public class ReactionService {
         NewsReaction existing = reactionRepository.findNewsReaction(newsId, sessionId);
 
         if (existing != null && existing.getReactionType() == request.getReactionType()) {
-            // Isti tip - ukloni reakciju (toggle off)
             reactionRepository.deleteNewsReaction(newsId, sessionId);
         } else {
-            // Nova reakcija ili promena tipa (like -> dislike ili obrnuto)
             reactionRepository.saveNewsReaction(newsId, sessionId, request.getReactionType());
         }
 
@@ -56,10 +50,6 @@ public class ReactionService {
         return new ReactionResponse(likes, dislikes, myType);
     }
 
-    // -------------------------------------------------------------------------
-    // Comment reactions
-    // -------------------------------------------------------------------------
-
     public ReactionResponse reactToComment(Long commentId, String sessionId, ReactionRequest request) {
         if (commentService.findEntityById(commentId) == null) {
             throw new IllegalArgumentException("Komentar sa ID-em " + commentId + " ne postoji");
@@ -68,7 +58,6 @@ public class ReactionService {
         CommentReaction existing = reactionRepository.findCommentReaction(commentId, sessionId);
 
         if (existing != null && existing.getReactionType().name().equals(request.getReactionType().name())) {
-            // Isti tip - ukloni reakciju (toggle off)
             reactionRepository.deleteCommentReaction(commentId, sessionId);
         } else {
             reactionRepository.saveCommentReaction(commentId, sessionId,
@@ -95,9 +84,6 @@ public class ReactionService {
         return new ReactionResponse(likes, dislikes, myType);
     }
 
-    // -------------------------------------------------------------------------
-    // News views
-    // -------------------------------------------------------------------------
 
     public void recordVisit(Long newsId, String sessionId) {
         if (!reactionRepository.hasViewed(newsId, sessionId)) {

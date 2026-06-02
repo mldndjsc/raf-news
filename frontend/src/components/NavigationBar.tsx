@@ -35,7 +35,7 @@ const NavigationBar = () => {
     };
 
     return (
-        <Navbar bg="dark" variant="dark" expand="lg" sticky="top">
+        <Navbar bg="dark" variant="dark" expand="lg" sticky="top" className="app-navbar">
             <Container>
                 <Navbar.Brand as={Link} to="/">RAF News</Navbar.Brand>
                 <Navbar.Toggle aria-controls="main-nav" />

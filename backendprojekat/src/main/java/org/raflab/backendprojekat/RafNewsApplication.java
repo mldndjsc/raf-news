@@ -43,7 +43,6 @@ public class RafNewsApplication extends ResourceConfig {
         AbstractBinder binder = new AbstractBinder() {
             @Override
             protected void configure() {
-                // Repositories - Singleton jer nema stanja, samo DB konekcije
                 this.bind(MySqlUserRepository.class).to(UserRepository.class).in(Singleton.class);
                 this.bind(MySqlCategoryRepository.class).to(CategoryRepository.class).in(Singleton.class);
                 this.bind(MySqlNewsRepository.class).to(NewsRepository.class).in(Singleton.class);
@@ -51,7 +50,6 @@ public class RafNewsApplication extends ResourceConfig {
                 this.bind(MySqlReactionRepository.class).to(ReactionRepository.class).in(Singleton.class);
                 this.bind(MySqlTagRepository.class).to(TagRepository.class).in(Singleton.class);
 
-                // Services
                 this.bindAsContract(UserService.class).in(Singleton.class);
                 this.bindAsContract(CategoryService.class).in(Singleton.class);
                 this.bindAsContract(TagService.class).in(Singleton.class);
@@ -62,7 +60,6 @@ public class RafNewsApplication extends ResourceConfig {
         };
         register(binder);
 
-        // Automatski skenira i ucitava sve resurse (Resources), filtere, itd.
         packages("org.raflab.backendprojekat");
     }
     @Provider
@@ -72,7 +69,6 @@ public class RafNewsApplication extends ResourceConfig {
         public ObjectMapperProvider() {
             mapper = new ObjectMapper();
             mapper.registerModule(new JavaTimeModule());
-            // LocalDateTime kao ISO string (2026-05-23T10:15:30), ne kao timestamp broj
             mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         }
 

@@ -7,8 +7,7 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
-// ISPRAVKA: odvojen request za update korisnika - po specifikaciji update forme
-//           nema polje za lozinku (menja se samo ime, prezime, email, tip)
+
 public class UpdateUserRequest {
 
     @NotBlank(message = "Ime je obavezno")

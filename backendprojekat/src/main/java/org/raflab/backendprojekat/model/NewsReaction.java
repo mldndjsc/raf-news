@@ -8,7 +8,7 @@ public class NewsReaction {
 
     private Long id;
     private Long newsId;
-    private String sessionId;   // HTTP session ID - no login required
+    private String sessionId;
     private ReactionType reactionType;
 
     public NewsReaction() {}

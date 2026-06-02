@@ -6,7 +6,7 @@ public class ReactionResponse {
 
     private int likes;
     private int dislikes;
-    private NewsReaction.ReactionType myReaction; // null ako sesija nije reagovala
+    private NewsReaction.ReactionType myReaction;
 
     public ReactionResponse() {}
 

@@ -8,7 +8,7 @@ public class CommentReaction {
 
     private Long id;
     private Long commentId;
-    private String sessionId;   // HTTP session ID - no login required
+    private String sessionId;
     private ReactionType reactionType;
 
     public CommentReaction() {}

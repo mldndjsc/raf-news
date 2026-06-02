@@ -21,7 +21,6 @@ public class NewsReactionResources {
     @Inject
     private ReactionService reactionService;
 
-    // GET /news/{newsId}/reactions - trenutne reakcije za vest
     @GET
     public Response getReactions(@PathParam("newsId") Long newsId,
                                  @Context HttpServletRequest httpRequest) {
@@ -34,7 +33,6 @@ public class NewsReactionResources {
         }
     }
 
-    // POST /news/{newsId}/reactions - like/dislike vesti
     @POST
     public Response react(@PathParam("newsId") Long newsId,
                           @Valid ReactionRequest request,

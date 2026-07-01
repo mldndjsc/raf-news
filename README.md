@@ -1,7 +1,7 @@
 # RAF News
 
 RAF News je web aplikacija za prikaz, pretragu i administraciju vesti. Projekat je podeljen na backend REST API pisan u Javi/Jersey tehnologiji i frontend klijent pisan u React + TypeScript okruženju.
-
+Projekat je radjen na predmetu Razvoj veb aplikacija.
 ## Funkcionalnosti
 
 - pregled najnovijih, najčitanijih i najviše reagovanih vesti
